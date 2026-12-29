@@ -1,0 +1,13 @@
+[package]
+name = "cellcat-gene"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "CellCat 基因算法：DNA 交叉、创世生成、稀有度。no_std，可直接编进 CKB 脚本。"
+
+[features]
+default = ["std"]
+std = []
+
+[lib]
+name = "cellcat_gene"

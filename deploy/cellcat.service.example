@@ -1,0 +1,25 @@
+# systemd 守护进程模板：/etc/systemd/system/cellcat.service
+# 请将 WorkingDirectory、User、EnvironmentFile 替换为服务器实际路径
+
+[Unit]
+Description=CellCat (暖暖猫舍) Beta Game Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cellcat
+Group=cellcat
+WorkingDirectory=/opt/cellcat
+EnvironmentFile=/etc/cellcat/cellcat.env
+ExecStart=/usr/bin/node /opt/cellcat/scripts/serve.mjs
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

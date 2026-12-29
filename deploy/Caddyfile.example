@@ -1,0 +1,21 @@
+# Caddy 自动 HTTPS 反代配置示例
+# 使用前将 beta.example.com 替换为你的真实域名
+
+beta.example.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "same-origin"
+        -Server
+    }
+
+    # 强制覆盖 X-Forwarded-For/X-Real-IP 并剥离 CF-Connecting-IP，防止伪造绕过限流
+    reverse_proxy 127.0.0.1:5178 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Real-IP {remote_host}
+        header_up -CF-Connecting-IP
+    }
+}

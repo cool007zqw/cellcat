@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CellCat art5 · CryptoKitties 基础美术资源对齐总览</title>
+<style>
+  :root {
+    --bg: #f6f2eb;
+    --card: #ffffff;
+    --ink: #3a302a;
+    --dim: #7c6f66;
+    --line: #e7dfd4;
+    --accent: #d97a54;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 20px 60px;
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  p.sub { margin: 0 0 20px; color: var(--dim); }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat b { display: block; font-size: 24px; color: var(--accent); }
+  .stat span { color: var(--dim); font-size: 12px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; margin-bottom: 22px;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .panel-head h2 { margin: 0; font-size: 17px; }
+  .btn {
+    border: 1px solid var(--line); background: #fffaf4; color: var(--ink);
+    padding: 7px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+  }
+  .btn:hover { background: #fcefe2; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab {
+    border: 1px solid var(--line); background: #faf6f0; color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+  }
+  .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: #fcfaf7; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; text-align: center; padding-bottom: 8px;
+  }
+  .card .art { aspect-ratio: 1; width: 100%; overflow: hidden; background: #f2ece3; }
+  .card .art svg { width: 100%; height: 100%; display: block; }
+  .card .lbl { font-size: 12px; font-weight: 600; margin-top: 6px; padding: 0 6px; }
+  .card .sub { font-size: 11px; color: var(--dim); padding: 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; }
+  .ok { color: #2b8a57; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CellCat art5 · CryptoKitties 基础美术资源对齐总览</h1>
+  <p class="sub">CryptoKitties Gen-0 原始视觉体系共 10 个核心视觉维度 × 每维度 16 个基础等位基因（0..15）。本页直接用浏览器 SVG 实时叠层渲染全部资产。</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>随机 DNA 实猫合成（20 项基因联动）</h2>
+      <div>
+        <button class="btn" id="btn-roll">再抽 12 只</button>
+      </div>
+    </div>
+    <div class="grid" id="dna-grid"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>按维度巡检全部 16 个基础变体</h2>
+      <span id="cat-desc" style="color:var(--dim);font-size:13px"></span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="trait-grid"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>CryptoKitties Gen-0 基础数量对照表</h2></div>
+    <table id="ck-table"></table>
+  </div>
+</div>
+
+<script type="module">
+import { renderCat } from './cat.js';
+import { LOCI } from '../loci.js';
+import { randomBytes, geneMap } from '../gene.js';
+
+const LOCUS_INDEX = Object.fromEntries(LOCI.map((l, i) => [l.k, i]));
+
+const INSPECT_AXES = [
+  { key: 'coat',     label: '毛色 (Base Color)',     base: { bg: 15, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'pattern',  label: '花纹 (Pattern)',        base: { bg: 4, coat: 0, belly: 1, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'belly',    label: '副色/腹色 (Highlight)', base: { bg: 15, coat: 0, pattern: 1, chest: 2, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'eyeShape', label: '眼型 (Eye Shape)',      base: { bg: 4, coat: 0, ears: 0, tail: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'eyes',     label: '瞳色 (Eye Color)',      base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, mouth: 0, blush: 1 } },
+  { key: 'mouth',    label: '嘴型 (Mouth)',          base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'ears',     label: '耳型 (Fur/Ears)',       base: { bg: 4, coat: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'tail',     label: '尾型 (Fur/Tail)',       base: { bg: 4, coat: 0, ears: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'fur',      label: '毛量 (Fur Texture)',    base: { bg: 4, coat: 1, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'body',     label: '体型 (Body)',           base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'chest',    label: '胸毛 (Accent Chest)',   base: { bg: 4, coat: 5, belly: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'socks',    label: '爪袜 (Accent Socks)',   base: { bg: 4, coat: 2, ears: 0, tail: 0, eyeShape: 0, eyes: 0, mouth: 0, blush: 1 } },
+  { key: 'wings',    label: '翅膀 (Wild Wings)',     base: { bg: 0, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 2, mouth: 0, blush: 1 } },
+  { key: 'headwear', label: '头饰 (Headwear)',       base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'neck',     label: '颈饰 (Neckwear)',       base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'horns',    label: '角 (Wild Horns)',       base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'halo',     label: '光环 (Wild Halo)',      base: { bg: 2, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 4, mouth: 0, blush: 1 } },
+  { key: 'bg',       label: '背景 (Environment)',    base: { coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'brow',     label: '眉毛 (Brow)',           base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'blush',    label: '腮红 (Blush)',          base: { bg: 4, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0 } },
+  { key: 'aura',     label: '气场 (Aura)',           base: { bg: 2, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+  { key: 'sparkle',  label: '星点 (Sparkle)',        base: { bg: 2, coat: 0, ears: 0, tail: 0, eyeShape: 0, eyes: 1, mouth: 0, blush: 1 } },
+];
+
+function dnaFrom(overrides) {
+  const dna = new Uint8Array(32);
+  for (const [k, v] of Object.entries(overrides)) {
+    const i = LOCUS_INDEX[k];
+    if (i !== undefined) dna[i] = (v & 15) << 4;
+  }
+  return dna;
+}
+
+function rollRandom() {
+  const grid = document.getElementById('dna-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const dna = randomBytes();
+    const g = geneMap(dna);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="art">${renderCat(dna, { size: 220 })}</div>
+      <div class="lbl">${LOCI[1].v[g.coat]} · ${LOCI[5].v[g.eyeShape]}眼 · ${LOCI[9].v[g.mouth]}</div>
+      <div class="sub">${LOCI[6].v[g.ears]} / ${LOCI[7].v[g.tail]} / ${LOCI[2].v[g.pattern]}</div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+let activeAxis = INSPECT_AXES[0];
+function renderAxis(axis) {
+  activeAxis = axis;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.k === axis.key));
+  const locus = LOCI[LOCUS_INDEX[axis.key]];
+  document.getElementById('cat-desc').textContent = `${locus.zh} · 16 个基础等位基因（00..15）`;
+  const grid = document.getElementById('trait-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const dna = dnaFrom({ ...axis.base, [axis.key]: i });
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="art">${renderCat(dna, { size: 200 })}</div>
+      <div class="lbl">#${String(i).padStart(2, '0')} ${locus.v[i]}</div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+async function init() {
+  const man = await (await fetch('./manifest.json')).json();
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>10 / 10</b><span>CryptoKitties Gen-0 核心视觉维度全对齐</span></div>
+    <div class="stat"><b>${INSPECT_AXES.length} 项 × 16</b><span>已实装可叠加基因维度（每项 16 基础变体）</span></div>
+    <div class="stat"><b>${man.total_layers} 层</b><span>导出图层目录（512×512 WebP）</span></div>
+    <div class="stat"><b>${man.total_files} 张</b><span>WebP 透明图层文件总数</span></div>
+  `;
+
+  const tabs = document.getElementById('tabs');
+  for (const ax of INSPECT_AXES) {
+    const b = document.createElement('button');
+    b.className = 'tab';
+    b.dataset.k = ax.key;
+    b.textContent = ax.label;
+    b.onclick = () => renderAxis(ax);
+    tabs.appendChild(b);
+  }
+
+  const rows = Object.entries(man.ck_alignment).map(([k, v]) => `
+    <tr>
+      <td><b>${k}</b></td>
+      <td>16</td>
+      <td><code>${v.locus}</code></td>
+      <td class="ok">${v.base_count} ✓</td>
+      <td>${v.assets ? v.assets.join(', ') : v.mode}</td>
+    </tr>
+  `).join('');
+  document.getElementById('ck-table').innerHTML = `
+    <thead><tr><th>CryptoKitties 视觉分类</th><th>CK 基础数</th><th>CellCat 基因座</th><th>art5 数量</th><th>资产层 / 渲染方式</th></tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+
+  document.getElementById('btn-roll').onclick = rollRandom;
+  rollRandom();
+  renderAxis(INSPECT_AXES[0]);
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CellCat · 链上基因猫原型</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🐾</span>
+    <div>
+      <h1>CellCat</h1>
+      <p>32 字节 DNA · 程序化渲染 · 基因交叉可在 CKB 脚本里重算</p>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="chip" id="gen-chip">GEN 0</span>
+    <button class="btn" id="btn-random">随机一只</button>
+    <button class="btn" id="btn-copy">复制 DNA</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 猫舍 -->
+  <section class="panel studio">
+    <div class="stage">
+      <div class="cat-frame" id="cat-main"></div>
+      <div class="dna-bar">
+        <input id="dna-input" spellcheck="false" autocomplete="off" placeholder="0x + 64 个 hex 字符" />
+        <button class="btn small" id="btn-apply">载入</button>
+      </div>
+      <div class="meta" id="cat-meta"></div>
+    </div>
+
+    <div class="traits">
+      <div class="traits-head">
+        <h2>性状</h2>
+        <span class="hint">高亮 = 显性（决定外观） · 灰色 = 隐性（会遗传）</span>
+      </div>
+      <div class="trait-grid" id="trait-grid"></div>
+    </div>
+  </section>
+
+  <!-- 链上猫舍 -->
+  <section class="panel chain" id="chain" hidden>
+    <div class="breed-head">
+      <h2>链上猫舍</h2>
+      <p>直接读 devnet 上 <code>cat-type</code> 的 Cell —— 没有数据库，没有接口缓存，就是链上的 134 字节。</p>
+    </div>
+    <div class="chain-bar">
+      <select id="chain-account"></select>
+      <button class="btn small" id="btn-chain-refresh">读取</button>
+      <span class="chain-status" id="chain-status">—</span>
+    </div>
+
+    <div class="wallet-bar">
+      <span class="wallet-label">签名器</span>
+      <select id="wallet-key">
+        <option value="">选一个 devnet 账户…</option>
+      </select>
+      <button class="btn small" id="btn-joyid">连接 JoyID</button>
+      <span class="chain-status" id="wallet-status">未连接</span>
+      <button class="btn small" id="btn-mint" disabled>领养一只</button>
+    </div>
+    <div class="chain-grid" id="chain-grid"></div>
+
+    <div class="breed-bar" id="breed-bar" hidden>
+      <span class="wallet-label">繁育</span>
+      <select id="breed-a"></select>
+      <span class="x">×</span>
+      <select id="breed-b"></select>
+      <button class="btn small" id="btn-breed">繁育</button>
+      <span class="chain-status" id="breed-status"></span>
+    </div>
+    <div class="eggs" id="eggs"></div>
+    <div class="eggs" id="listings"></div>
+  </section>
+
+  <!-- 市场 -->
+  <section class="panel chain" id="market" hidden>
+    <div class="breed-head">
+      <h2>市场</h2>
+      <p>别人挂的单。成交在链上原子完成 —— 这个列表只是把挂单广播出去，删掉也不影响链上状态。</p>
+    </div>
+    <div class="chain-bar">
+      <button class="btn small" id="btn-market-refresh">刷新</button>
+      <span class="chain-status" id="market-status">—</span>
+    </div>
+    <div class="chain-grid" id="market-grid"></div>
+  </section>
+
+  <!-- 繁育 -->
+
+  <section class="panel breed">
+    <div class="breed-head">
+      <h2>繁育模拟</h2>
+      <p>输入双亲 DNA 和一个 32 字节熵，预览后代。链上熵来自孵化高度那个区块头的 parent_hash ^ nonce，玩家无法挑选。</p>
+    </div>
+
+    <div class="parents">
+      <div class="parent">
+        <label>亲代 A</label>
+        <div class="cat-frame small" id="cat-a"></div>
+        <input class="dna-input" id="dna-a" spellcheck="false" />
+      </div>
+      <div class="parent">
+        <label>亲代 B</label>
+        <div class="cat-frame small" id="cat-b"></div>
+        <input class="dna-input" id="dna-b" spellcheck="false" />
+      </div>
+      <div class="parent child">
+        <label>后代</label>
+        <div class="cat-frame small" id="cat-c"></div>
+        <input class="dna-input" id="dna-c" readonly />
+      </div>
+    </div>
+
+    <div class="seed-row">
+      <label>熵 seed</label>
+      <input id="seed-input" spellcheck="false" />
+      <button class="btn small" id="btn-sim-breed">孵化</button>
+      <button class="btn small ghost" id="btn-reroll">换一个熵</button>
+      <button class="btn small ghost" id="btn-batch">看 24 种可能</button>
+    </div>
+
+    <div class="batch" id="batch"></div>
+    <div class="batch-note" id="batch-note"></div>
+  </section>
+
+</main>
+
+<footer>
+  <span>原型阶段 · 所有基因运算在浏览器里跑，与 <code>crates/gene</code> 保持逐字节一致</span>
+  <span id="checksum"></span>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

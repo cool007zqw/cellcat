@@ -1,0 +1,15 @@
+[package]
+name = "sale-lock"
+version = "0.1.0"
+edition = "2021"
+description = "CellCat 挂单 lock：付款即成交，卖家可撤单"
+
+[[bin]]
+name = "sale-lock"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+ckb-std = { version = "1.1", default-features = false, features = ["allocator", "dummy-atomic"] }
+cat-common = { path = "../../crates/cat-common" }

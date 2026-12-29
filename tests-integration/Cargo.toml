@@ -1,0 +1,23 @@
+[package]
+name = "cellcat-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+ckb-testtool = "1.1"
+cellcat-gene = { path = "../crates/gene" }
+cat-common = { path = "../crates/cat-common" }
+
+[[test]]
+name = "cat_type"
+path = "tests/cat_type.rs"
+
+[[test]]
+name = "sale_lock"
+path = "tests/sale_lock.rs"
+
+# 安全审查攻击复现（修复前预期失败）
+[[test]]
+name = "exploits"
+path = "tests/exploits.rs"

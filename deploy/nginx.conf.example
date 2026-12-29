@@ -1,0 +1,38 @@
+# Nginx HTTPS 反代配置示例（配合 Certbot / 已有证书使用）
+# 将 beta.example.com 与证书路径替换为真实值
+
+server {
+    listen 80;
+    server_name beta.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name beta.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/beta.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/beta.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    client_max_body_size 2m;
+
+    location / {
+        proxy_pass http://127.0.0.1:5178;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # 注意：使用 $remote_addr 覆盖而非 $proxy_add_x_forwarded_for，并清空 CF-Connecting-IP，防止客户端伪造 IP 绕过限流
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # 零花钱 / 每日奖励等接口会等链上确认（最长约 90 秒），超时需大于它
+        proxy_read_timeout 150s;
+        proxy_send_timeout 150s;
+    }
+}

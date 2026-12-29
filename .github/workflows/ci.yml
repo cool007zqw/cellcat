@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: npm ci
+        run: npm ci
+      - name: 语法门禁（所有 JS/MJS + package.json）
+        run: npm run lint
+      - name: JS 纯逻辑 / 安全 / 跨进程状态 / 配置布局 / 家谱筛选
+        run: |
+          npm run test:core
+          npm run test:beta
+          npm run test:store
+          npm run test:config
+          npm run test:pedigree
+      - name: 基因一致性向量（JS ↔ Rust）
+        run: npm run parity:check
+      - name: Rust 基因测试
+        run: npm test
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: riscv64imac-unknown-none-elf
+      - name: npm ci
+        run: npm ci
+      - name: 编译 RISC-V 合约 + ckb-testtool 集成测试 + 基因测试
+        run: npm run test:contract
+
+  # 真实测试网相关测试需要金库私钥与可用节点，默认跳过。
+  # 在仓库 Variables 里设 NETWORK_TESTS=true 并配置 Secrets 后启用：
+  #   CELLCAT_TEST_WALLETS_JSON  — 至少 3 个已 funded 的测试网钱包（金库 + A + B）
+  # 参见 docs/ARCHITECTURE.md「测试」章节。
+  network:
+    if: vars.NETWORK_TESTS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: npm ci
+        run: npm ci
+      - name: 写入测试网钱包
+        env:
+          WALLETS_JSON: ${{ secrets.CELLCAT_TEST_WALLETS_JSON }}
+        run: |
+          test -n "$WALLETS_JSON" || { echo "缺少 CELLCAT_TEST_WALLETS_JSON secret"; exit 1; }
+          mkdir -p data
+          printf '%s' "$WALLETS_JSON" > data/testnet-wallets.json
+      - name: 启动测试网游戏服务
+        run: |
+          node testnet/start.mjs > /tmp/cellcat-serve.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:5179/api/config >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:5179/api/config >/dev/null || { cat /tmp/cellcat-serve.log; exit 1; }
+      - name: 安装 Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: UI 冒烟（真浏览器，9 步快模式）
+        run: npm run test:ui -- --url http://127.0.0.1:5179
+      - name: 结亲双方各自签名协议
+        run: npm run test:cobreed

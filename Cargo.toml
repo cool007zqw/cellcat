@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/gene", "crates/cat-common", "contracts/cat-type", "contracts/egg-type", "contracts/sale-lock", "contracts/config-type", "tests-integration"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+overflow-checks = true
+lto = true
+opt-level = "z"
+codegen-units = 1
+panic = "abort"
+strip = true

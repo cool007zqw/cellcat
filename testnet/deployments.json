@@ -1,0 +1,58 @@
+{
+  "network": "ckb_testnet",
+  "rpc": "https://testnet.ckb.dev",
+  "config": {
+    "codeHash": "0x99f55803a4d7e1a91111f9d0c2ad12365b33b30315263f9e7ca88516e1dad1a9",
+    "outPoint": {
+      "txHash": "0x1d7993713c5d61e19665ee7426619117c020ff2a80fcd816bbe9be89a5bd8319",
+      "index": 0
+    },
+    "cell": {
+      "txHash": "0x5807a39b9b491d53067cbfa62c02bff1ba421760974f0d86ac823d76eb4045d8",
+      "index": 0
+    },
+    "scriptHash": "0x3e72fb32e5585619b6bb69d5871e01c711eebd054b5e19acd701a94ac9ba374a",
+    "typeId": "0x13e0dcfbb0d21086b4860059ce9dc50d1a471fc9118dd07e12a97f2a19636344",
+    "params": {
+      "maxBreed": 8,
+      "cooldownBase": 0,
+      "step": 6,
+      "fee": 7000000000,
+      "genesisFee": 60000000000,
+      "hatchDelay": 0,
+      "treasury": "0x8ca5907ade00dcfb35661daf9838db454938a6e065e2145397ed5fc776d7d8e6",
+      "treasuryLock": {
+        "codeHash": "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8",
+        "hashType": "type",
+        "args": "0xe8d4ddb0f2ac87dd023f811c2b032a5bece3ee0c"
+      },
+      "catCodeHash": "0x7815f4ad420b827668031be017140f9ef5442d79bc3c21b74a2906a764d64846",
+      "eggCodeHash": "0xc73a4a09aa7131b2cdfb80af3b23dbbff5a6dbf3682ef1d7fb817637755020b7",
+      "oldCatCodeHash": "0xb7a502e60bf855588f169f8f0bfc178e0bdf9d9189217df1c66faee4d1f719c8",
+      "oldEggCodeHash": "0xc8aa100a1a6c85867838ea48499cfa5927ef8664ea9e1a1c3d267cfdaeecbf74",
+      "migrationLockHash": "0x8ca5907ade00dcfb35661daf9838db454938a6e065e2145397ed5fc776d7d8e6",
+      "oldConfigHash": "0x3e72fb32e5585619b6bb69d5871e01c711eebd054b5e19acd701a94ac9ba374a"
+    }
+  },
+  "cat": {
+    "codeHash": "0x7815f4ad420b827668031be017140f9ef5442d79bc3c21b74a2906a764d64846",
+    "outPoint": {
+      "txHash": "0x03cf99561519b7d0505a437b62165bf6d119a2bea6409150efb9124a5e6259cf",
+      "index": 0
+    }
+  },
+  "egg": {
+    "codeHash": "0xc73a4a09aa7131b2cdfb80af3b23dbbff5a6dbf3682ef1d7fb817637755020b7",
+    "outPoint": {
+      "txHash": "0x46a0fdd9b01a41eb61a45d37418e3a3b90404047ffb584d2d53ec3d6845ceddb",
+      "index": 0
+    }
+  },
+  "sale": {
+    "codeHash": "0xd701ffbe36bb3c715116c2e1b2f8c49e138fb15888e1ce34138535aeaaaa9433",
+    "outPoint": {
+      "txHash": "0x5958c4715a852b015e036eacc994d7cd86d23557ff392eb1068e5b9b2a85db67",
+      "index": 0
+    }
+  }
+}

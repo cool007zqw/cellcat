@@ -1,0 +1,30 @@
+# Rust / Cargo build outputs
+target/
+
+# Node dependencies & bundled vendor output (rebuild with `npm run vendor`)
+node_modules/
+web/vendor/
+web/dist/
+
+# Local devnet outputs & runtime state (rebuild with `npm run chain` / devnet scripts)
+deployments.devnet.json
+web/devnet.json
+listings.json
+data/
+testnet/data/
+
+# 历史美术资产已移出仓库归档，仓库内只保留当前在用资产：web/art5/（默认渲染器）与 web/art2/cut/egg/（猫蛋图）
+
+# Local tooling, indexes, logs & secrets
+testnet-wallets.json
+testnet-wallets-2.json
+.codegraph/
+.freebuff/
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+vps.txt
+--compressed

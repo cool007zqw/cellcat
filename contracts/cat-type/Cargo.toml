@@ -1,0 +1,16 @@
+[package]
+name = "cat-type"
+version = "0.1.0"
+edition = "2021"
+description = "CellCat 核心状态机：一只猫 = 一个 Cell"
+
+[[bin]]
+name = "cat-type"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+ckb-std = { version = "1.1", default-features = false, features = ["allocator", "dummy-atomic"] }
+cellcat-gene = { path = "../../crates/gene", default-features = false }
+cat-common = { path = "../../crates/cat-common" }

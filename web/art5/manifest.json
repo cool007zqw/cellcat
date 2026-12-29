@@ -1,0 +1,65 @@
+{
+  "version": "7.0",
+  "size": 512,
+  "style": "CellCat v7.0 软萌苗条幼猫 · 赛璐璐统一光影 · 26基因联动 · Live2D-lite 温柔微动画",
+  "total_layers": 26,
+  "total_files": 49,
+  "ck_alignment": {
+    "1. Base Color (主毛色)": {
+      "locus": "coat",
+      "base_count": 16,
+      "assets": [
+        "coat/00..15.webp"
+      ]
+    },
+    "2. Pattern (花纹)": {
+      "locus": "pattern",
+      "base_count": 16,
+      "mode": "高精矢量 + fur_mask 毛发内裁切"
+    },
+    "3. Highlight Color (副色)": {
+      "locus": "belly",
+      "base_count": 16,
+      "mode": "16 色对比度自适应副色"
+    },
+    "4. Accent Color (点缀色)": {
+      "locus": "chest / socks",
+      "base_count": 16,
+      "mode": "毛发内裁切胸毛与贴爪袜饰"
+    },
+    "5. Eye Color (瞳色)": {
+      "locus": "eyes",
+      "base_count": 16,
+      "mode": "16 组三段宝石渐变虹膜（含异瞳/星辉）"
+    },
+    "6. Eye Shape (眼型)": {
+      "locus": "eyeShape",
+      "base_count": 16,
+      "mode": "统一萌系幼猫宝石大眼规范（16 神态）"
+    },
+    "7. Mouth (嘴型)": {
+      "locus": "mouth",
+      "base_count": 16,
+      "mode": "统一线宽深咖描边矢量嘴型"
+    },
+    "8. Fur / Body (体型/耳/尾/毛量)": {
+      "locus": "body / ears / tail / fur",
+      "base_count": 16,
+      "assets": [
+        "ear00/00..15.webp",
+        "tail00/00..15.webp",
+        "矢量耳尾毛量"
+      ]
+    },
+    "9. Wild (配饰与防穿模)": {
+      "locus": "wings / headwear / neck / horns / halo",
+      "base_count": 16,
+      "mode": "高精赛璐璐光影矢量 + 帽/角/光环自动错层防穿模"
+    },
+    "10. Environment (环境氛围)": {
+      "locus": "bg / aura / sparkle / brow / blush",
+      "base_count": 16,
+      "mode": "柔光渐变背景 + 氛围星尘 + 柔雾腮红"
+    }
+  }
+}

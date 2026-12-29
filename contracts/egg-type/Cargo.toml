@@ -1,0 +1,15 @@
+[package]
+name = "egg-type"
+version = "0.1.0"
+edition = "2021"
+description = "CellCat 猫蛋：繁育与孵化"
+
+[[bin]]
+name = "egg-type"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+ckb-std = { version = "1.1", default-features = false, features = ["allocator", "dummy-atomic"] }
+cat-common = { path = "../../crates/cat-common" }

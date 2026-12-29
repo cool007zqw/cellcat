@@ -1,0 +1,8 @@
+[target.riscv64imac-unknown-none-elf]
+# CKB-VM 只实现 RV64IMC，没有 A（原子）扩展；
+# 而 riscv64imac target 默认开着 A，LLVM 会为了 atomic 生成 amoadd.w 之类的指令，
+# 一执行就是 InvalidInstruction。这里把 A 关掉，配合 ckb-std 的 dummy-atomic 使用。
+rustflags = ["-C", "target-feature=-a"]
+
+[net]
+git-fetch-with-cli = true
